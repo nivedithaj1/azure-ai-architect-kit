@@ -101,6 +101,13 @@ requires whole seconds). Retrying a failed model
 call can result in additional token charges if the provider processed the earlier request.
 Network exceptions are not retried by this per-request policy.
 
+With the defaults, one request can make four attempts and wait up to 24 seconds
+between them, in addition to the time spent on each attempt. The model client's
+60-second HTTP timeout applies to individual network operations, not the whole
+question; a question also calls the embedding model and Search. Several slow
+responses can therefore make a question take minutes. Set retry limits with your
+application's latency needs in mind.
+
 ## Switching models locally
 
 With Ollama: `ollama pull qwen2.5:3b`, then `LOCAL_CHAT_MODEL=qwen2.5:3b`. With Foundry Local (Windows or macOS): start it with `foundry server start --port 5273`, and set `LLM_BASE_URL=http://localhost:5273/v1` and the model names it lists. Foundry Local's embeddings over REST are not confirmed yet, so keep Ollama for embeddings if they fail.
