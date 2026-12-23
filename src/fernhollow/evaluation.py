@@ -200,7 +200,13 @@ def main(argv: list[str] | None = None) -> int:
     settings = Settings.from_env()
     service = build_service(settings)
     if args.ingest or settings.search_provider == "memory":
-        ingest(settings.data_dir, service.embedder, service.retriever)
+        ingest(
+            settings.data_dir,
+            service.embedder,
+            service.retriever,
+            chunk_max_chars=settings.chunk_max_chars,
+            chunk_overlap=settings.chunk_overlap,
+        )
     summary, results = run(args.golden, service)
 
     print(json.dumps(summary, indent=2))

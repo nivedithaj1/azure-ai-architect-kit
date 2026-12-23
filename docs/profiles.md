@@ -85,6 +85,8 @@ The API reads these. Bicep sets them in Azure; `run_local.py` and `run_eval.py` 
 | `SEARCH_PROVIDER` | `azure`, `qdrant`, `memory` | Where chunks are stored and searched |
 | `SEARCH_MODE` | `hybrid`, `vector`, `keyword` | Azure AI Search query type |
 | `TOP_K` | `4` | Chunks sent to the model |
+| `CHUNK_MAX_CHARS` | `1200` | Target section-body chunk size in characters |
+| `CHUNK_OVERLAP` | `150` | Characters copied from the previous chunk when splitting a section; must be non-negative and smaller than `CHUNK_MAX_CHARS` |
 | `MIN_RETRIEVAL_SCORE` | empty | Below this score, answer "I don't know" without calling the model |
 | `MAX_RETRIES` | `3` | Retries after 429 or 5xx model and Search responses; `0` disables retries |
 | `RETRY_MAX_WAIT_SECONDS` | `8` | Maximum wait per retry, in seconds |
@@ -107,6 +109,14 @@ between them, in addition to the time spent on each attempt. The model client's
 question; a question also calls the embedding model and Search. Several slow
 responses can therefore make a question take minutes. Set retry limits with your
 application's latency needs in mind.
+
+Chunking settings apply at ingestion, not search time. Splits happen at paragraph
+boundaries, so a long paragraph or overlap can exceed the target; section headings
+are added separately. When changing settings for a persistent index, use a fresh index
+or rebuild it: upserting does not remove chunks left from an earlier configuration.
+The API only auto-ingests when the index is empty. These settings currently apply to
+Python only; the .NET twin retains its existing defaults. See the
+[chunking experiment](experiments/chunking.md).
 
 ## Switching models locally
 

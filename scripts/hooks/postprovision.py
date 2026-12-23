@@ -81,7 +81,13 @@ def main() -> int:
     # New role assignments can take a few minutes to apply. Retry instead of failing.
     for attempt in range(1, 7):
         try:
-            report = ingest(str(ROOT / "data" / "docs"), embedder, retriever)
+            report = ingest(
+                str(ROOT / "data" / "docs"),
+                embedder,
+                retriever,
+                chunk_max_chars=settings.chunk_max_chars,
+                chunk_overlap=settings.chunk_overlap,
+            )
             print(f"Indexed {report.documents} documents as {report.chunks} chunks.")
             break
         except Exception as err:  # noqa: BLE001 - show any error to the learner

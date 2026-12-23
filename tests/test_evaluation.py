@@ -119,3 +119,22 @@ def test_ndcg_gate_and_report_shape(monkeypatch, tmp_path, capsys, stub_service)
     assert "ndcg_at_k" in capsys.readouterr().err
     with pytest.raises(SystemExit):
         main([*args, "--min-ndcg", "1.1"])
+
+
+def test_eval_ingestion_uses_chunk_settings(monkeypatch):
+    from fernhollow import evaluation
+
+    original_ingest = evaluation.ingest
+    received = {}
+
+    def capture(*args, **kwargs):
+        received.update(kwargs)
+        return original_ingest(*args, **kwargs)
+
+    monkeypatch.setattr(evaluation, "ingest", capture)
+    monkeypatch.setenv("LLM_PROVIDER", "stub")
+    monkeypatch.setenv("SEARCH_PROVIDER", "memory")
+    monkeypatch.setenv("CHUNK_MAX_CHARS", "400")
+    monkeypatch.setenv("CHUNK_OVERLAP", "50")
+    assert main([]) == 0
+    assert received == {"chunk_max_chars": 400, "chunk_overlap": 50}
