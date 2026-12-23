@@ -64,6 +64,8 @@ def main() -> int:
         "EMBEDDING_DIMENSIONS",
         "MAX_RETRIES",
         "RETRY_MAX_WAIT_SECONDS",
+        "CHUNK_MAX_CHARS",
+        "CHUNK_OVERLAP",
     ):
         if values.get(key):
             os.environ[key] = values[key]

@@ -94,7 +94,7 @@ def test_score_and_summary_exclude_out_of_scope_from_retrieval_metrics(stub_serv
 
 def test_ndcg_gate_and_report_shape(monkeypatch, tmp_path, capsys, stub_service):
     monkeypatch.setattr("fernhollow.evaluation.build_service", lambda _: stub_service)
-    monkeypatch.setattr("fernhollow.evaluation.ingest", lambda *args: None)
+    monkeypatch.setattr("fernhollow.evaluation.ingest", lambda *args, **kwargs: None)
     golden = tmp_path / "golden.jsonl"
     golden.write_text(
         json.dumps(

@@ -3,6 +3,7 @@
 import os
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 from fernhollow.config import Settings, load_env_file
 
@@ -37,6 +38,33 @@ def test_env_file_loads_without_overriding(tmp_path, monkeypatch):
 
 def test_missing_env_file_is_fine(tmp_path):
     assert load_env_file(tmp_path / "nope.env") == []
+
+
+def test_postprovision_uses_azd_chunk_settings(monkeypatch):
+    import postprovision
+
+    from fernhollow import factory, ingest
+
+    for key in ("LLM_PROVIDER", "SEARCH_PROVIDER", "CHUNK_MAX_CHARS", "CHUNK_OVERLAP"):
+        monkeypatch.setenv(key, "unused")
+    monkeypatch.setenv("EMBEDDING_DIMENSIONS", "256")
+    monkeypatch.setattr(
+        postprovision,
+        "env_values",
+        lambda: {"DEPLOYMENT_PROFILE": "payg", "CHUNK_MAX_CHARS": "400", "CHUNK_OVERLAP": "0"},
+    )
+    monkeypatch.setattr(postprovision, "ensure_dependencies", lambda: None)
+    monkeypatch.setattr(factory, "build_models", lambda _: (None, "embedder"))
+    monkeypatch.setattr(factory, "build_retriever", lambda _: "retriever")
+    received = {}
+
+    def capture(*args, **kwargs):
+        received.update(kwargs)
+        return SimpleNamespace(documents=1, chunks=2)
+
+    monkeypatch.setattr(ingest, "ingest", capture)
+    assert postprovision.main() == 0
+    assert received == {"chunk_max_chars": 400, "chunk_overlap": 0}
 
 
 def test_review_accepts_every_profile():

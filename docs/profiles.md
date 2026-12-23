@@ -114,6 +114,8 @@ Chunking settings apply at ingestion, not search time. Splits happen at paragrap
 boundaries, so a long paragraph or overlap can exceed the target; section headings
 are added separately. When changing settings for a persistent index, use a fresh index
 or rebuild it: upserting does not remove chunks left from an earlier configuration.
+For Azure profiles, set them with `azd env set CHUNK_MAX_CHARS 1200` and
+`azd env set CHUNK_OVERLAP 150` before provisioning; use the same values when ingesting.
 The API only auto-ingests when the index is empty. These settings currently apply to
 Python only; the .NET twin retains its existing defaults. See the
 [chunking experiment](experiments/chunking.md).
